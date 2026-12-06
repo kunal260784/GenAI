@@ -1,4 +1,9 @@
+import logging
+
 from pyspark.sql.functions import col
+
+logger = logging.getLogger(__name__)
+
 
 class EnvConf:
     """Environment configuration holder.
@@ -27,13 +32,15 @@ class EnvConf:
         """Return env properties (propertyname -> propertyvalue) for the active env,
         read from the env control table."""
 
-        return {item.propertyname : item.propertyvalue for item in (
+        properties = {item.propertyname : item.propertyvalue for item in (
                             EnvConf.spark.read.table(f"{EnvConf.catalog}.{EnvConf.controlTableSchema}.env")
                             .filter(col('name') == EnvConf.env)
                             .select('propertyname','propertyvalue')
                             .collect()
-            )
-        }
+            )}
+        logger.info("%d env properties loaded for env %s", len(properties), EnvConf.env,
+                    extra={"event": "ENV_PROPERTIES_LOADED"})
+        return properties
 
 
 class NotebookConf:

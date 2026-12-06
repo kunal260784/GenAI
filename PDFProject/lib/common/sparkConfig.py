@@ -50,6 +50,35 @@ class SourceInitialize:
         self.spark = self.setSparkConfigs()
         self.sourceName = NotebookConf.getSourceName()
         self.sourceId = NotebookConf.getSourceId()
+        self.silvervalidationdefinition = self.envConfig.get("silvervalidationdefinition") 
+        self.silvervalidationconfig = self.envConfig.get("silvervalidationconfig") 
+
+ 
+
+    def getSilverJoinTableConfig(self):
+        """Return the configured silver config for join tables."""
+        return self.silverjoinsourcetableconfig
+    
+    def getSilverJoinConfig(self):
+        """Return the configured silver config to store join condition."""
+        return self.silverjoinconfig
+    
+    def getSilverJoinColumnConfig(self):
+        """Return the configured silver config for select column."""
+        return self.silverjoincolumnconfig
+
+    def getSilverFilterConfig(self):
+        """Return the configured silver config for filters."""
+        return self.silverjoinfilterconfig
+
+
+    def getSilverValidationConfig(self):
+        """Return the configured silver validation config."""
+        return self.silvervalidationconfig
+    
+    def getSilverValidationDefinition(self):
+        """Return the configured silver validation definition."""
+        return self.silvervalidationdefinition   
 
     def getRejectedRecordsTable(self):
         """Return the configured rejected-records table name."""
@@ -132,40 +161,7 @@ class SourceInitialize:
                             .select("name","value").collect())
         }
 
-    # def auditInsert(self, loadid, batch_id, files_processed, targetCatelog, targetSchema, layer):
 
-    #             audit_records = [(
-    #                             int(loadid),
-    #                             int(batch_id),
-    #                             self.sourceName,
-    #                             int(files_processed),
-    #                             "SUCCESS",
-    #                             None
-    #                             )]
-
-    #             audit_schema = StructType([
-    #                 StructField("loadid", LongType(), False),
-    #                 StructField("batchid", LongType(), False),
-    #                 StructField("sourcename", StringType(), False),
-    #                 StructField("files_processed", LongType(), False),
-    #                 StructField("status", StringType(), False),
-    #                 StructField("error_message", StringType(), True)
-    #             ])
-                
-    #             audit_df = (
-    #                             self.spark.createDataFrame(
-    #                                     audit_records, 
-    #                                     schema=audit_schema
-    #                             )
-    #                             .select("*",current_timestamp().alias("loaddt" ), current_user().alias("createdby"))
-    #                     )
-                
-
-    #             (audit_df.write.format("delta")
-    #                             .mode("append")
-    #                             .option("mergeSchema", "true")
-    #                             .saveAsTable(f'{targetCatelog}.{targetSchema}.{layer}_auditlog')
-    #             )
 
     def checkSetup(self):
         """Print all resolved configuration values for debugging/verification."""
